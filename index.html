@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,8 +8,8 @@
 body{font-family:Arial;margin:0;background:#111;color:white}
 .header{background:#FFB800;color:black;padding:15px;text-align:center;font-weight:bold;font-size:22px}
 .box{padding:15px}
-input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none}
-button{width:100%;padding:12px;background:#FFB800;border:none;border-radius:10px;font-weight:bold;font-size:16px}
+input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;box-sizing:border-box}
+button{width:100%;padding:12px;background:#FFB800;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer}
 .post{background:#222;padding:12px;border-radius:12px;margin:10px 0}
 </style>
 </head>
@@ -31,28 +29,29 @@ button{width:100%;padding:12px;background:#FFB800;border:none;border-radius:10px
 <script>
 const SUPABASE_URL = "https://bptyqqmanrgejxlixju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_eOUzJQiJ5-o1QRRpNuAbJQ_VkGn1oVM";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-async function register(){
-let u=document.getElementById('username').value;
-let p=document.getElementById('phone').value;
-if(!u) return alert("Enter a username!");
-const {error}=await supabase.from('profiles').insert([{username:u,phone:p}]);
-if(error) alert("This username already exists! Try another.");
-else alert("Welcome to LIONCHAT "+u+" 🦁");
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = "";
+function register(){
+let u = document.getElementById('username').value.trim();
+if(!u){ alert("Enter a username!"); return; }
+currentUser = u;
+alert("Welcome to LIONCHAT " + u + " 🦁");
 loadPosts();
 }
 async function sendPost(){
-let c=document.getElementById('caption').value;
-if(!c) return alert("Write something first!");
-const {error}=await supabase.from('posts').insert([{caption:c}]);
-if(error) alert("Error: "+error.message);
-else{document.getElementById('caption').value="";loadPosts();}
+let c = document.getElementById('caption').value.trim();
+if(!c){ alert("Write something first!"); return; }
+if(!currentUser){ alert("Enter your username first!"); return; }
+const {error} = await supabaseClient.from('posts').insert([{caption: c, username: currentUser}]);
+if(error){ alert("Error: " + error.message); }
+else{ document.getElementById('caption').value=""; loadPosts(); }
 }
 async function loadPosts(){
-const {data}=await supabase.from('posts').select('*').order('created_at',{ascending:false});
-let html="<h3>Posts 🔥</h3>";
-if(data) data.forEach(post=>{html+=`<div class="post">${post.caption}<br><small>${new Date(post.created_at).toLocaleString()}</small></div>`;});
-document.getElementById('posts').innerHTML=html;
+const {data, error} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
+let html = "<h3>Posts 🔥</h3>";
+if(error){ html += "<p>Could not load posts: " + error.message + "</p>"; }
+else if(data){ data.forEach(post=>{ html += '<div class="post"><b>' + (post.username || 'User') + '</b><br>' + post.caption + '<br><small>' + new Date(post.created_at).toLocaleString() + '</small></div>'; }); }
+document.getElementById('posts').innerHTML = html;
 }
 loadPosts();
 </script>
