@@ -16,14 +16,14 @@ button{width:100%;padding:12px;background:#FFB800;border:none;border-radius:10px
 <body>
 <div class="header">🦁 LIONCHAT</div>
 <div class="box">
-<h3>Ngubani Wena?</h3>
-<input id="username" placeholder="Faka i-username yakho...">
-<input id="phone" placeholder="Faka inombolo yakho...">
-<button onclick="register()">NGENA KU-LIONCHAT</button>
+<h3>Who Are You?</h3>
+<input id="username" placeholder="Enter your username...">
+<input id="phone" placeholder="Enter your number...">
+<button onclick="register()">ENTER LIONCHAT</button>
 <hr>
-<h3>Thumela i-Post 📝</h3>
-<input id="caption" placeholder="Bhala okuthile...">
-<button onclick="sendPost()">POSTA</button>
+<h3>Send a Post 📝</h3>
+<input id="caption" placeholder="Write something...">
+<button onclick="sendPost()">POST</button>
 <div id="posts"></div>
 </div>
 <script>
@@ -33,22 +33,22 @@ const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 async function register(){
 let u=document.getElementById('username').value;
 let p=document.getElementById('phone').value;
-if(!u) return alert("Faka i-username!");
+if(!u) return alert("Enter a username!");
 const {error}=await supabase.from('profiles').insert([{username:u,phone:p}]);
-if(error) alert("Seyikhona le username! Zama enye.");
-else alert("Wamukelekile ku-LIONCHAT "+u+" 🦁");
+if(error) alert("This username already exists! Try another.");
+else alert("Welcome to LIONCHAT "+u+" 🦁");
 loadPosts();
 }
 async function sendPost(){
 let c=document.getElementById('caption').value;
-if(!c) return alert("Bhala okuthile kuqala!");
+if(!c) return alert("Write something first!");
 const {error}=await supabase.from('posts').insert([{caption:c}]);
 if(error) alert("Error: "+error.message);
 else{document.getElementById('caption').value="";loadPosts();}
 }
 async function loadPosts(){
 const {data}=await supabase.from('posts').select('*').order('created_at',{ascending:false});
-let html="<h3>Ama-Post 🔥</h3>";
+let html="<h3>Posts 🔥</h3>";
 if(data) data.forEach(post=>{html+=`<div class="post">${post.caption}<br><small>${new Date(post.created_at).toLocaleString()}</small></div>`;});
 document.getElementById('posts').innerHTML=html;
 }
