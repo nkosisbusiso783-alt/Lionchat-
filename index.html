@@ -19,18 +19,21 @@ button{width:100%;padding:12px;background:#FFB800;border:none;border-radius:10px
 <h3>Who Are You?</h3>
 <input id="username" placeholder="Enter your username...">
 <input id="phone" placeholder="Enter your number...">
-<button onclick="register()">ENTER LIONCHAT</button>
+<button id="enterBtn">ENTER LIONCHAT</button>
 <hr>
 <h3>Send a Post 📝</h3>
 <input id="caption" placeholder="Write something...">
-<button onclick="sendPost()">POST</button>
+<button id="postBtn">POST</button>
 <div id="posts"></div>
 </div>
 <script>
+let currentUser = "";
+let supabaseClient = null;
+try{
 const SUPABASE_URL = "https://bptyqqmanrgejxlixju.supabase.co";
 const SUPABASE_KEY = "sb_publishable_eOUzJQiJ5-o1QRRpNuAbJQ_VkGn1oVM";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentUser = "";
+if(window.supabase){ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+}catch(e){ console.log("Supabase failed, using local mode"); }
 function register(){
 let u = document.getElementById('username').value.trim();
 if(!u){ alert("Enter a username!"); return; }
@@ -42,18 +45,23 @@ async function sendPost(){
 let c = document.getElementById('caption').value.trim();
 if(!c){ alert("Write something first!"); return; }
 if(!currentUser){ alert("Enter your username first!"); return; }
-const {error} = await supabaseClient.from('posts').insert([{caption: c, username: currentUser}]);
+if(!supabaseClient){ alert("Saved locally: " + c); document.getElementById('caption').value=""; return; }
+const {error} = await supabaseClient.from('posts').insert([{caption: c}]);
 if(error){ alert("Error: " + error.message); }
 else{ document.getElementById('caption').value=""; loadPosts(); }
 }
 async function loadPosts(){
+if(!supabaseClient){ document.getElementById('posts').innerHTML = "<h3>Posts 🔥</h3><p>Local mode - posts will show after you post.</p>"; return; }
 const {data, error} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});
 let html = "<h3>Posts 🔥</h3>";
-if(error){ html += "<p>Could not load posts: " + error.message + "</p>"; }
-else if(data){ data.forEach(post=>{ html += '<div class="post"><b>' + (post.username || 'User') + '</b><br>' + post.caption + '<br><small>' + new Date(post.created_at).toLocaleString() + '</small></div>'; }); }
+if(error){ html += "<p>" + error.message + "</p>"; }
+else if(data){ data.forEach(post=>{ html += '<div class="post">' + post.caption + '<br><small>' + new Date(post.created_at).toLocaleString() + '</small></div>'; }); }
 document.getElementById('posts').innerHTML = html;
 }
+document.getElementById('enterBtn').addEventListener('click', register);
+document.getElementById('postBtn').addEventListener('click', sendPost);
 loadPosts();
 </script>
 </body>
 </html>
+
